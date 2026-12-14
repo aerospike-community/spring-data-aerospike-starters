@@ -158,6 +158,34 @@ To disable Aerospike repositories use:
 spring.data.aerospike.repositories.type=NONE
 ----
 
+Properties `spring.aerospike.batch-write`, `spring.aerospike.batch-delete` and `spring.aerospike.batch-udf` apply only `durable-delete` and `send-key`. Their `socket-timeout`, `total-timeout`, `timeout-delay`, `max-retries` and `sleep-between-retries` are deprecated and have no effect (a warning is logged when they are set). Timeouts and retries of batch commands are configured with `spring.aerospike.batch`.
+
+=== Customizing ClientPolicy
+
+To customize `ClientPolicy` beyond what the properties allow, declare one or more `ClientPolicyCustomizer` beans:
+[source,java]
+----
+@Bean
+@Order(1)
+ClientPolicyCustomizer maxErrorRateCustomizer() {
+    return clientPolicy -> clientPolicy.maxErrorRate = 100;
+}
+
+@Bean
+@Order(2)
+ClientPolicyCustomizer batchWriteSendKeyCustomizer() {
+    return clientPolicy -> clientPolicy.batchWritePolicyDefault.sendKey = true;
+}
+----
+
+Customizers work in the client starters as well as in the data starters (sync and reactive):
+
+* They are applied after `spring.aerospike.*` properties are mapped to `ClientPolicy`, so they can override any property-based value.
+* Multiple customizers are applied in `@Order` / `Ordered` order (lower value first, customizers without order go last).
+* A customizer must not depend (directly or transitively) on the Aerospike client bean, otherwise a circular reference occurs.
+* In the client starters a user-defined `ClientPolicy` bean replaces the auto-configured one, in this case customizers are not applied to it. The data starters build their own `ClientPolicy` and ignore a user-defined `ClientPolicy` bean, so use customizers to adjust it there.
+* In the data starters customizers are also invoked for an auto-configured `ClientPolicy` that is not used, so a customizer can be invoked more than once. It should be idempotent and should not allocate resources (e.g. event loops) that would need closing.
+
 == Example
 
 You can find usage example in {repo-master}/spring-boot-starter-example-aerospike[_spring-boot-starter-example-aerospike_] module.

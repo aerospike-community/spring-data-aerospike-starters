@@ -19,7 +19,9 @@ package org.springframework.boot.autoconfigure.util;
 import com.aerospike.client.Host;
 import com.aerospike.client.policy.*;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.aerospike.AerospikeProperties;
+import org.springframework.boot.autoconfigure.aerospike.ClientPolicyCustomizer;
 import org.springframework.boot.autoconfigure.data.aerospike.AerospikeDataProperties;
 import org.springframework.data.aerospike.config.AerospikeDataSettings;
 
@@ -36,6 +38,29 @@ public class AerospikeConfigurationUtils {
             return Arrays.stream(hosts).toList();
         }
         return null;
+    }
+
+    /**
+     * Populate the given {@link ClientPolicy} from the properties and then apply the {@link ClientPolicyCustomizer}
+     * beans, so that customizers can override values set from the properties.
+     * Customizers are applied in {@link org.springframework.core.annotation.Order @Order}/
+     * {@link org.springframework.core.Ordered} order, unordered customizers last.
+     *
+     * @param clientPolicy the policy to populate
+     * @param properties   Aerospike properties
+     * @param customizers  customizers to apply after the properties are mapped
+     * @return the given {@code clientPolicy}
+     */
+    public static ClientPolicy getClientPolicyConfig(ClientPolicy clientPolicy, AerospikeProperties properties,
+                                                     ObjectProvider<ClientPolicyCustomizer> customizers) {
+        getClientPolicyConfig(clientPolicy, properties);
+        applyClientPolicyCustomizers(clientPolicy, customizers);
+        return clientPolicy;
+    }
+
+    private static void applyClientPolicyCustomizers(ClientPolicy clientPolicy,
+                                                     ObjectProvider<ClientPolicyCustomizer> customizers) {
+        customizers.orderedStream().forEachOrdered(customizer -> customizer.customize(clientPolicy));
     }
 
     public static ClientPolicy getClientPolicyConfig(ClientPolicy clientPolicy, AerospikeProperties properties) {
@@ -112,6 +137,8 @@ public class AerospikeConfigurationUtils {
         AerospikeProperties.BatchWritePolicyDefault batchWritePolicyDefault = properties.getBatchWrite();
         BatchWritePolicy policy = new BatchWritePolicy();
         whenPresent(batchWritePolicyDefault.durableDelete, p -> policy.durableDelete = p);
+        whenPresent(batchWritePolicyDefault.sendKey, p -> policy.sendKey = p);
+        warnIfUnsupportedPropertiesSet("batch-write", batchWritePolicyDefault);
         return policy;
     }
 
@@ -119,6 +146,8 @@ public class AerospikeConfigurationUtils {
         AerospikeProperties.BatchDeletePolicyDefault batchDeletePolicyDefault = properties.getBatchDelete();
         BatchDeletePolicy policy = new BatchDeletePolicy();
         whenPresent(batchDeletePolicyDefault.durableDelete, p -> policy.durableDelete = p);
+        whenPresent(batchDeletePolicyDefault.sendKey, p -> policy.sendKey = p);
+        warnIfUnsupportedPropertiesSet("batch-delete", batchDeletePolicyDefault);
         return policy;
     }
 
@@ -126,7 +155,19 @@ public class AerospikeConfigurationUtils {
         AerospikeProperties.BatchUDFPolicyDefault batchUDFPolicyDefault = properties.getBatchUdf();
         BatchUDFPolicy policy = new BatchUDFPolicy();
         whenPresent(batchUDFPolicyDefault.durableDelete, p -> policy.durableDelete = p);
+        whenPresent(batchUDFPolicyDefault.sendKey, p -> policy.sendKey = p);
+        warnIfUnsupportedPropertiesSet("batch-udf", batchUDFPolicyDefault);
         return policy;
+    }
+
+    private static void warnIfUnsupportedPropertiesSet(String prefix,
+                                                       AerospikeProperties.BatchRecordPolicyDefault properties) {
+        if (properties.socketTimeout != null || properties.totalTimeout != null || properties.timeoutDelay != null
+            || properties.maxRetries != null || properties.sleepBetweenRetries != null) {
+            log.warn("Properties 'spring.aerospike.{}.socket-timeout', 'total-timeout', 'timeout-delay', " +
+                "'max-retries' and 'sleep-between-retries' are deprecated and have no effect. " +
+                "Timeouts and retries of batch commands are configured with 'spring.aerospike.batch.*'.", prefix);
+        }
     }
 
     private static QueryPolicy setupQueryPolicy(AerospikeProperties properties) {

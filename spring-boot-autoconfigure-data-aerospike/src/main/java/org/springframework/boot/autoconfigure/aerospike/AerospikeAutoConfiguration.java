@@ -19,6 +19,7 @@ package org.springframework.boot.autoconfigure.aerospike;
 import com.aerospike.client.IAerospikeClient;
 import com.aerospike.client.async.NioEventLoops;
 import com.aerospike.client.policy.ClientPolicy;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -43,9 +44,10 @@ public class AerospikeAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public ClientPolicy aerospikeClientPolicy(AerospikeProperties properties) {
+    public ClientPolicy aerospikeClientPolicy(AerospikeProperties properties,
+                                              ObjectProvider<ClientPolicyCustomizer> customizers) {
         ClientPolicy clientPolicy = new ClientPolicy();
         clientPolicy.eventLoops = new NioEventLoops();
-        return getClientPolicyConfig(clientPolicy, properties);
+        return getClientPolicyConfig(clientPolicy, properties, customizers);
     }
 }
