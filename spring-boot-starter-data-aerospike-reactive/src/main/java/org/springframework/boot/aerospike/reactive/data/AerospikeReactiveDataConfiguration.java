@@ -20,8 +20,10 @@ import com.aerospike.client.Host;
 import com.aerospike.client.async.EventLoops;
 import com.aerospike.client.policy.ClientPolicy;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.aerospike.AerospikeProperties;
+import org.springframework.boot.autoconfigure.aerospike.ClientPolicyCustomizer;
 import org.springframework.boot.autoconfigure.data.aerospike.AerospikeDataProperties;
 import org.springframework.boot.autoconfigure.util.EventLoopsFactory;
 import org.springframework.context.annotation.Configuration;
@@ -47,6 +49,8 @@ public class AerospikeReactiveDataConfiguration extends AbstractReactiveAerospik
     private AerospikeProperties properties;
     @Autowired
     private AerospikeDataProperties dataProperties;
+    @Autowired
+    private ObjectProvider<ClientPolicyCustomizer> clientPolicyCustomizers;
 
     @Override
     protected Collection<Host> getHosts() {
@@ -65,7 +69,7 @@ public class AerospikeReactiveDataConfiguration extends AbstractReactiveAerospik
 
     @Override
     protected ClientPolicy getClientPolicy() {
-        return getClientPolicyConfig(super.getClientPolicy(), properties);
+        return getClientPolicyConfig(super.getClientPolicy(), properties, clientPolicyCustomizers);
     }
 
     @Override

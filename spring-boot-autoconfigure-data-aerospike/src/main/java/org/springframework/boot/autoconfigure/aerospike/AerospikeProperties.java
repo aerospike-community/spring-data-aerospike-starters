@@ -19,8 +19,11 @@ package org.springframework.boot.autoconfigure.aerospike;
 import com.aerospike.client.async.EventPolicy;
 import com.aerospike.client.policy.AuthMode;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.springframework.boot.autoconfigure.util.EventLoopsFactory;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 import java.time.Duration;
 
@@ -241,39 +244,101 @@ public class AerospikeProperties {
     }
 
     /**
-     * For more details on each option see corresponding field documentation in {@link com.aerospike.client.policy.BatchWritePolicy}.
+     * Options shared by the batch record policies ({@link com.aerospike.client.policy.BatchWritePolicy},
+     * {@link com.aerospike.client.policy.BatchDeletePolicy}, {@link com.aerospike.client.policy.BatchUDFPolicy}).
+     * These client policies do not extend {@link com.aerospike.client.policy.Policy}, so only {@code sendKey} and
+     * {@code durableDelete} are applied. Timeouts and retries of a batch command are configured on the parent
+     * batch policy ({@code spring.aerospike.batch.*}, used by Spring Data batch operations).
      */
     @Data
-    public static class BatchWritePolicyDefault extends PolicyDefault {
+    @EqualsAndHashCode(callSuper = true)
+    @ToString(callSuper = true)
+    public abstract static class BatchRecordPolicyDefault extends PolicyDefault {
+
+        private static final String NOT_APPLIED_REASON = "Not supported by batch record policies, has no effect. " +
+            "Timeouts and retries of a batch command are configured with spring.aerospike.batch.*";
 
         /**
          * If the transaction results in a record deletion, leave a tombstone for the record.
          */
         public Boolean durableDelete;
+
+        /**
+         * @deprecated not supported by batch record policies, has no effect.
+         */
+        @Override
+        @Deprecated(since = "0.26.0")
+        @DeprecatedConfigurationProperty(reason = NOT_APPLIED_REASON, since = "0.26.0")
+        public Duration getSocketTimeout() {
+            return super.getSocketTimeout();
+        }
+
+        /**
+         * @deprecated not supported by batch record policies, has no effect.
+         */
+        @Override
+        @Deprecated(since = "0.26.0")
+        @DeprecatedConfigurationProperty(reason = NOT_APPLIED_REASON, since = "0.26.0")
+        public Duration getTotalTimeout() {
+            return super.getTotalTimeout();
+        }
+
+        /**
+         * @deprecated not supported by batch record policies, has no effect.
+         */
+        @Override
+        @Deprecated(since = "0.26.0")
+        @DeprecatedConfigurationProperty(reason = NOT_APPLIED_REASON, since = "0.26.0")
+        public Duration getTimeoutDelay() {
+            return super.getTimeoutDelay();
+        }
+
+        /**
+         * @deprecated not supported by batch record policies, has no effect.
+         */
+        @Override
+        @Deprecated(since = "0.26.0")
+        @DeprecatedConfigurationProperty(reason = NOT_APPLIED_REASON, since = "0.26.0")
+        public Integer getMaxRetries() {
+            return super.getMaxRetries();
+        }
+
+        /**
+         * @deprecated not supported by batch record policies, has no effect.
+         */
+        @Override
+        @Deprecated(since = "0.26.0")
+        @DeprecatedConfigurationProperty(reason = NOT_APPLIED_REASON, since = "0.26.0")
+        public Duration getSleepBetweenRetries() {
+            return super.getSleepBetweenRetries();
+        }
+    }
+
+    /**
+     * For more details on each option see corresponding field documentation in {@link com.aerospike.client.policy.BatchWritePolicy}.
+     */
+    @Data
+    @EqualsAndHashCode(callSuper = true)
+    @ToString(callSuper = true)
+    public static class BatchWritePolicyDefault extends BatchRecordPolicyDefault {
     }
 
     /**
      * For more details on each option see corresponding field documentation in {@link com.aerospike.client.policy.BatchDeletePolicy}.
      */
     @Data
-    public static class BatchDeletePolicyDefault extends PolicyDefault {
-
-        /**
-         * If the transaction results in a record deletion, leave a tombstone for the record.
-         */
-        public Boolean durableDelete;
+    @EqualsAndHashCode(callSuper = true)
+    @ToString(callSuper = true)
+    public static class BatchDeletePolicyDefault extends BatchRecordPolicyDefault {
     }
 
     /**
      * For more details on each option see corresponding field documentation in {@link com.aerospike.client.policy.BatchUDFPolicy}.
      */
     @Data
-    public static class BatchUDFPolicyDefault extends PolicyDefault {
-
-        /**
-         * If the transaction results in a record deletion, leave a tombstone for the record.
-         */
-        public Boolean durableDelete;
+    @EqualsAndHashCode(callSuper = true)
+    @ToString(callSuper = true)
+    public static class BatchUDFPolicyDefault extends BatchRecordPolicyDefault {
     }
 
     /**
