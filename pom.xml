@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.2.0</version>
     </parent>
 
     <groupId>com.aerospike</groupId>
@@ -33,24 +33,22 @@
     </modules>
 
     <properties>
-        <revision>0.25.0</revision>
+        <revision>0.26.0</revision>
         <java.version>17</java.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <aerospike-client.version>10.4.0</aerospike-client.version>
-        <aerospike-reactor-client.version>10.5.0</aerospike-reactor-client.version>
-        <spring-data-aerospike.version>6.3.0</spring-data-aerospike.version>
-        <embedded-aerospike.version>4.0.4</embedded-aerospike.version>
-        <netty.version>4.2.18.Final</netty.version> <!-- override lower default version in Spring BOM -->
-        <spring-cloud-starter.version>5.0.3</spring-cloud-starter.version>
-        <jackson-2-bom.version>2.22.2</jackson-2-bom.version>
-        <rest-assured.version>6.0.1</rest-assured.version>
-        <mockito.version>5.23.0</mockito.version>
-        <maven.gpg.plugin.version>1.6</maven.gpg.plugin.version>
-        <flatten.maven.plugin.version>1.7.3</flatten.maven.plugin.version>
-        <central.publishing.maven.plugin>0.10.0</central.publishing.maven.plugin>
+        <aerospike-client.version>10.6.0</aerospike-client.version>
+        <aerospike-reactor-client.version>10.6.0</aerospike-reactor-client.version>
+        <spring-data-aerospike.version>6.4.0</spring-data-aerospike.version>
+        <embedded-aerospike.version>4.1.0</embedded-aerospike.version>
+        <netty.version>4.2.22.Final</netty.version> <!-- override lower default version in Spring BOM -->
+        <spring-cloud-starter.version>5.1.0</spring-cloud-starter.version>
+        <jackson-2-bom.version>2.23.1</jackson-2-bom.version>
+        <rest-assured.version>7.0.0</rest-assured.version>
+        <mockito.version>5.25.0</mockito.version>
+        <flatten.maven.plugin.version>1.10.1</flatten.maven.plugin.version>
     </properties>
 
     <licenses>
@@ -91,13 +89,6 @@
         </developerConnection>
         <url>https://github.com/aerospike-community/spring-data-aerospike-starters</url>
     </scm>
-
-    <distributionManagement>
-        <snapshotRepository>
-            <id>ossrh</id>
-            <url>https://oss.sonatype.org/content/repositories/snapshots</url>
-        </snapshotRepository>
-    </distributionManagement>
 
     <dependencyManagement>
         <dependencies>
@@ -167,16 +158,6 @@
         </dependencies>
     </dependencyManagement>
 
-    <repositories>
-        <repository>
-            <id>spring-libs-snapshot</id>
-            <url>https://repo.spring.io/libs-snapshot</url>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-    </repositories>
-
     <build>
         <pluginManagement>
             <plugins>
@@ -236,20 +217,6 @@
                 </configuration>
             </plugin>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-gpg-plugin</artifactId>
-                <version>${maven.gpg.plugin.version}</version>
-                <executions>
-                    <execution>
-                        <id>sign-artifacts</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>sign</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
                 <version>${flatten.maven.plugin.version}</version>
@@ -273,15 +240,6 @@
                         </goals>
                     </execution>
                 </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.sonatype.central</groupId>
-                <artifactId>central-publishing-maven-plugin</artifactId>
-                <version>${central.publishing.maven.plugin}</version>
-                <extensions>true</extensions>
-                <configuration>
-                    <publishingServerId>central</publishingServerId>
-                </configuration>
             </plugin>
         </plugins>
     </build>
